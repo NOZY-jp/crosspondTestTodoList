@@ -1,0 +1,14 @@
+{
+  "name": "crosspond-test-todo-list",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal Todo list built with Vanilla JS and SQLite",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

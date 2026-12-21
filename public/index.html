@@ -14,16 +14,22 @@
       </header>
 
       <form id="todo-form" class="add-form">
-        <label class="sr-only" for="todo-input">新しい Todo</label>
-        <input
-          id="todo-input"
-          name="title"
-          type="text"
-          placeholder="やることを入力"
-          autocomplete="off"
-          required
-        >
-        <button type="submit">追加</button>
+        <div class="todo-fields">
+          <label class="sr-only" for="todo-input">新しい Todo</label>
+          <input
+            id="todo-input"
+            name="title"
+            type="text"
+            placeholder="やることを入力"
+            autocomplete="off"
+            required
+          >
+          <button type="submit">追加</button>
+        </div>
+        <div class="due-field">
+          <label for="todo-due">締め切り（任意）</label>
+          <input id="todo-due" name="dueDate" type="date">
+        </div>
       </form>
 
       <p id="error" class="error" role="alert" hidden></p>

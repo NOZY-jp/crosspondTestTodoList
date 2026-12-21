@@ -2,6 +2,7 @@
 
 const todoForm = document.querySelector('#todo-form');
 const todoInput = document.querySelector('#todo-input');
+const todoDue = document.querySelector('#todo-due');
 const todoList = document.querySelector('#todo-list');
 const emptyMessage = document.querySelector('#empty');
 const count = document.querySelector('#count');
@@ -53,9 +54,20 @@ function render() {
     checkbox.setAttribute('aria-label', `${todo.title} を完了にする`);
     checkbox.addEventListener('change', () => toggleTodo(todo.id, checkbox.checked));
 
+    const content = document.createElement('span');
+    content.className = 'todo-content';
+
     const title = document.createElement('span');
     title.className = 'todo-title';
     title.textContent = todo.title;
+    content.append(title);
+
+    if (todo.dueDate) {
+      const due = document.createElement('span');
+      due.className = 'todo-due';
+      due.textContent = `締め切り: ${todo.dueDate}`;
+      content.append(due);
+    }
 
     const remove = document.createElement('button');
     remove.type = 'button';
@@ -64,7 +76,7 @@ function render() {
     remove.setAttribute('aria-label', `${todo.title} を削除`);
     remove.addEventListener('click', () => deleteTodo(todo.id));
 
-    label.append(checkbox, title);
+    label.append(checkbox, content);
     item.append(label, remove);
     todoList.append(item);
   }
@@ -117,10 +129,11 @@ todoForm.addEventListener('submit', async (event) => {
     const todo = await request('/api/todos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title }),
+      body: JSON.stringify({ title, dueDate: todoDue.value || null }),
     });
     todos.push(todo);
     todoInput.value = '';
+    todoDue.value = '';
     render();
     todoInput.focus();
   } catch (error) {

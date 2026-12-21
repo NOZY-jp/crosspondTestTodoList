@@ -25,9 +25,14 @@ function openDatabase(dbPath) {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL,
       completed INTEGER NOT NULL DEFAULT 0,
+      due_date TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     )
   `);
+  const columns = db.prepare('PRAGMA table_info(todos)').all();
+  if (!columns.some((column) => column.name === 'due_date')) {
+    db.exec('ALTER TABLE todos ADD COLUMN due_date TEXT');
+  }
   return db;
 }
 
@@ -36,7 +41,21 @@ function serializeTodo(row) {
     id: Number(row.id),
     title: row.title,
     completed: Boolean(row.completed),
+    dueDate: row.due_date ?? null,
   };
+}
+
+function normalizeDueDate(value) {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return undefined;
+  const date = new Date(`${trimmed}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== trimmed) {
+    return undefined;
+  }
+  return trimmed;
 }
 
 function sendJson(res, status, body) {
@@ -81,9 +100,9 @@ function parseId(value) {
 
 function createServer({ dbPath = DEFAULT_DB_PATH } = {}) {
   const db = openDatabase(dbPath);
-  const listTodos = db.prepare('SELECT id, title, completed FROM todos ORDER BY id');
-  const getTodo = db.prepare('SELECT id, title, completed FROM todos WHERE id = ?');
-  const insertTodo = db.prepare('INSERT INTO todos (title) VALUES (?)');
+  const listTodos = db.prepare('SELECT id, title, completed, due_date FROM todos ORDER BY id');
+  const getTodo = db.prepare('SELECT id, title, completed, due_date FROM todos WHERE id = ?');
+  const insertTodo = db.prepare('INSERT INTO todos (title, due_date) VALUES (?, ?)');
   const updateCompleted = db.prepare('UPDATE todos SET completed = ? WHERE id = ?');
   const deleteTodo = db.prepare('DELETE FROM todos WHERE id = ?');
 
@@ -115,7 +134,13 @@ function createServer({ dbPath = DEFAULT_DB_PATH } = {}) {
           return;
         }
 
-        const result = insertTodo.run(title);
+        const dueDate = normalizeDueDate(body.dueDate);
+        if (dueDate === undefined) {
+          sendJson(res, 400, { error: 'dueDate must be a valid YYYY-MM-DD date' });
+          return;
+        }
+
+        const result = insertTodo.run(title, dueDate);
         const todo = getTodo.get(Number(result.lastInsertRowid));
         sendJson(res, 201, serializeTodo(todo));
         return;

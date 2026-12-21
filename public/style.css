@@ -43,17 +43,44 @@ h1 {
 
 .add-form {
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  gap: 10px;
   margin-bottom: 16px;
 }
 
-.add-form input {
-  flex: 1;
+.todo-fields {
+  display: flex;
+  gap: 8px;
+}
+
+.todo-fields input,
+.due-field input {
   min-width: 0;
   padding: 10px 12px;
   border: 1px solid #bcccdc;
   border-radius: 6px;
   font: inherit;
+  color: inherit;
+  background: #ffffff;
+}
+
+.todo-fields input {
+  flex: 1;
+}
+
+.due-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.due-field label {
+  color: #486581;
+  font-size: 0.875rem;
+}
+
+.due-field input {
+  padding: 7px 10px;
 }
 
 .add-form input:focus-visible,
@@ -139,8 +166,20 @@ h1 {
 }
 
 .todo-title {
+  display: block;
   overflow-wrap: anywhere;
   line-height: 1.5;
+}
+
+.todo-content {
+  min-width: 0;
+}
+
+.todo-due {
+  display: block;
+  margin-top: 2px;
+  color: #627d98;
+  font-size: 0.8125rem;
 }
 
 .is-completed .todo-title {
